@@ -50,25 +50,21 @@ redosproof --list-rules
 ```text
 $ redosproof -p '(a+)+$' -p '^(a|aa)+$' -p '^[a-zA-Z0-9_]+$'
 baysoz-redosproof by Baysöz Labs (baysozlabs@proton.me)
-sources=1 patterns_checked=3 findings=4 errors=0
+sources=1 patterns_checked=3 findings=3 errors=0
 
 FINDINGS:
-- HIGH RRP-001 <cli> [<cli>]: Nested unbounded quantifier detected; inner repeated group is itself quantified and can cause catastrophic backtracking.
+- HIGH RRP-001 <cli> [<cli>]: Nested unbounded quantifier can cause catastrophic backtracking.
   pattern: (a+)+$
   witness: aaaaaaaaaaaa!
-  fix: Rewrite the group to be atomic/possessive in effect, or flatten nested quantifiers into a single bounded/linear pattern.
-- HIGH RRP-003 <cli> [<cli>]: Unbounded quantified alternation has overlapping alternatives, enabling exponential backtracking.
+  fix: Flatten nested quantifiers or make the inner group deterministic.
+- HIGH RRP-003 <cli> [<cli>]: Overlapping alternatives in unbounded quantifier enable ReDoS.
   pattern: ^(a|aa)+$
   witness: aaaaaaaaaaaa!
-  fix: Make alternatives mutually exclusive, factor common prefixes, or use a single character class.
-- HIGH RRP-004 <cli> [<cli>]: Adjacent quantified token and following token overlap; backtracking engine may explore many partitions.
+  fix: Make alternatives mutually exclusive or factor common prefixes.
+- HIGH RRP-004 <cli> [<cli>]: Nested unbounded quantifiers create ambiguous adjacent repetitions.
   pattern: (a+)+$
   witness: aaaaaaaaaaaa!
-  fix: Tighten the quantifier/class boundary or make the separator explicit and non-overlapping.
-- HIGH RRP-004 <cli> [<cli>]: Adjacent quantified token and following token overlap; backtracking engine may explore many partitions.
-  pattern: ^(a|aa)+$
-  witness: aaaaaaaaaaaa!
-  fix: Tighten the quantifier/class boundary or make the separator explicit and non-overlapping.
+  fix: Flatten nested quantifiers or add an explicit delimiter.
 
 Verdict: FAIL
 ```
